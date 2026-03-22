@@ -10,9 +10,21 @@
             <input
               type="text"
               class="form-control form-control-lg fw-bold"
+              [class.is-invalid]="tituloForm?.invalid && tituloForm?.touched"
               placeholder="Título do Formulário"
               formControlName="titulo">
           </div>
+
+          @if (tituloForm?.invalid && tituloForm?.touched) {
+            <div class="text-danger small mt-1">
+              @if (tituloForm?.hasError('required')) {
+                <span>O título do formulário é obrigatório.</span>
+              }
+              @if (tituloForm?.hasError('minlength')) {
+                <span>O título deve ter no mínimo 5 caracteres.</span>
+              }
+            </div>
+          }
 
           <div class="mb-2">
             <textarea
@@ -20,6 +32,57 @@
               placeholder="Descrição do formulário"
               rows="2"
               formControlName="descricao"></textarea>
+          </div>
+
+          <div formArrayName="perguntas">
+
+            @for (perguntaCtrl of perguntasFormArray.controls; track perguntaCtrl) {
+
+              <div class="card shadow-sm border-primary border-4 mb-3" [formGroupName]="$index">
+                <div class="card-body">
+
+                  <div class="row g-3">
+                    <div class="col-md-8">
+                      <input
+                        type="text"
+                        class="form-control form-control-lg bg-light"
+                        placeholder="Digite sua pergunta"
+                        formControlName="texto">
+                    </div>
+
+                    <div class="col-md-4">
+                      <select class="form-select form-select-lg" formControlName="tipo">
+                        <option value="texto_curto">Resposta Curta</option>
+                        <option value="paragrafo">Parágrafo</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <hr class="my-3 text-muted">
+
+                  <div class="d-flex justify-content-end align-items-center">
+
+                    <div class="form-check form-switch me-4">
+                      <input class="form-check-input" type="checkbox" formControlName="obrigatoria" id="switchObrig{{$index}}">
+                      <label class="form-check-label text-muted" for="switchObrig{{$index}}">Obrigatória</label>
+                    </div>
+
+                    <button type="button" class="btn btn-outline-danger btn-sm" (click)="removerPergunta($index)">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+
+                  </div>
+
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="d-flex justify-content-center">
+            <button type="button" class="btn btn-outline-primary shadow-sm rounded-pill" (click)="adicionarPergunta()">
+              <mat-icon class="align-middle me-1">add_circle</mat-icon>
+              <span class="align-middle fw-bold">Adicionar Pergunta</span>
+            </button>
           </div>
 
         </div>
@@ -31,7 +94,8 @@
       </div>
 
       <div class="d-flex justify-content-end">
-        <button type="submit" class="btn btn-primary btn-lg">Salvar Formulário</button>
+        <button type="submit" class="btn btn-primary btn-lg"
+        [disabled]="meuFormulario.invalid">Salvar Formulário</button>
       </div>
 
     </form>
